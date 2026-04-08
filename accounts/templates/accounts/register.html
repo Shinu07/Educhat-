@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Register — EduChatApp{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-50">
+
+  <main class="w-full max-w-6xl h-[90vh] grid md:grid-cols-2 bg-white rounded-2xl shadow-xl overflow-hidden">
+
+    <!-- LEFT PANEL -->
+    <div class="hidden md:flex flex-col justify-between p-12 bg-gradient-to-br from-indigo-600 to-indigo-800 text-white">
+
+      <div>
+        <div class="flex items-center gap-3 mb-12">
+          <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
+            <span class="material-symbols-outlined">school</span>
+          </div>
+          <span class="text-xl font-bold">EduChatApp</span>
+        </div>
+
+        <h1 class="text-4xl font-extrabold leading-tight mb-6">
+          Build your <br>
+          <span class="text-indigo-200">learning future</span>
+        </h1>
+
+        <p class="text-indigo-100 text-lg">
+          Join a focused academic environment designed for students and mentors.
+        </p>
+      </div>
+
+      <div class="text-sm text-indigo-200">
+        Trusted by 2,000+ learners
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="p-8 md:p-12 overflow-y-auto">
+
+      <div class="mb-6">
+        <h2 class="text-3xl font-bold text-gray-900">Create Account</h2>
+        <p class="text-gray-500 mt-1">Start your journey in seconds</p>
+      </div>
+
+      <form method="post" class="space-y-5">
+        {% csrf_token %}
+
+        <!-- LOOP WITH SPECIAL HANDLING -->
+        {% for field in form %}
+
+        {% if field.name == "password1" %}
+        <!-- PASSWORD ROW START -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+        <!-- PASSWORD -->
+        <div>
+          <label class="block text-sm text-gray-600 mb-2">{{ field.label }}</label>
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 material-symbols-outlined">lock</span>
+            {{ field }}
+          </div>
+          {% if field.errors %}
+            <p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        {% elif field.name == "password2" %}
+        <!-- CONFIRM PASSWORD -->
+        <div>
+          <label class="block text-sm text-gray-600 mb-2">{{ field.label }}</label>
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 material-symbols-outlined">lock</span>
+            {{ field }}
+          </div>
+          {% if field.errors %}
+            <p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        </div>
+        <!-- PASSWORD ROW END -->
+
+        {% else %}
+
+        <!-- NORMAL FIELD -->
+        <div>
+          <label class="block text-sm text-gray-600 mb-2">{{ field.label }}</label>
+
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 material-symbols-outlined">
+              {% if field.name == "username" %}alternate_email
+              {% elif field.name == "first_name" or field.name == "last_name" %}person
+              {% elif field.name == "email" %}mail
+              {% elif field.name == "role" %}person_search
+              {% endif %}
+            </span>
+
+            {{ field }}
+          </div>
+
+          {% if field.errors %}
+            <p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>
+          {% endif %}
+
+          {% if field.help_text %}
+            <p class="text-gray-400 text-xs mt-1">{{ field.help_text }}</p>
+          {% endif %}
+        </div>
+
+        {% endif %}
+
+        {% endfor %}
+
+        <!-- BUTTON -->
+        <button type="submit"
+          class="w-full py-4 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition flex items-center justify-center gap-2">
+          Register Account
+          <span class="material-symbols-outlined">arrow_forward</span>
+        </button>
+
+      </form>
+
+      <p class="text-center text-sm text-gray-500 mt-6">
+        Already have an account?
+        <a href="{% url 'accounts:login' %}" class="text-indigo-600 font-semibold hover:underline">
+          Sign In
+        </a>
+      </p>
+
+      <p class="text-center text-xs text-gray-400 mt-2">
+        Account requires admin approval before login.
+      </p>
+
+    </div>
+
+  </main>
+
+</div>
+{% endblock %}

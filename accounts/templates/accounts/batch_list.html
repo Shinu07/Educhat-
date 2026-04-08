@@ -1,0 +1,64 @@
+{% extends "base_dashboard.html" %}
+
+{% block page_title %}Batch Management{% endblock %}
+
+{% block dashboard_content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Create Batch -->
+    <div class="bg-white rounded-xl border border-gray-200 p-5 mb-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-3">Create New Batch</h3>
+        <form method="post" class="flex gap-3">
+            {% csrf_token %}
+            <input type="text" name="name" placeholder="Batch name (e.g. Batch 2026 Jan)" required
+                   class="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <button type="submit" class="bg-indigo-600 text-white px-5 py-2 rounded-lg hover:bg-indigo-700 font-medium">
+                Create Batch
+            </button>
+        </form>
+    </div>
+
+    <!-- Batch List -->
+    <h3 class="text-lg font-semibold text-gray-800 mb-3">All Batches</h3>
+    {% if batches %}
+    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <table class="w-full">
+            <thead class="bg-gray-50 border-b border-gray-200">
+                <tr>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase">Batch</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase">Code</th>
+                    <th class="text-center px-5 py-3 text-xs font-medium text-gray-500 uppercase">Users</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th class="text-right px-5 py-3 text-xs font-medium text-gray-500 uppercase">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for batch in batches %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-5 py-3 text-sm font-medium text-gray-800">{{ batch.name }}</td>
+                    <td class="px-5 py-3">
+                        <span class="text-xs font-mono px-2 py-1 rounded bg-gray-100 text-gray-600">{{ batch.code }}</span>
+                    </td>
+                    <td class="px-5 py-3 text-center text-sm text-gray-600">{{ batch.users.count }}</td>
+                    <td class="px-5 py-3">
+                        {% if batch.is_active %}
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-600">Active</span>
+                        {% else %}
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-600">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-5 py-3 text-right space-x-2">
+                        <a href="{% url 'accounts:batch_detail' batch.id %}" class="text-xs text-indigo-600 hover:text-indigo-800">Manage</a>
+                        <a href="{% url 'accounts:batch_toggle_active' batch.id %}" class="text-xs text-yellow-600 hover:text-yellow-800">{% if batch.is_active %}Deactivate{% else %}Activate{% endif %}</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-12 bg-white rounded-xl border border-gray-200">
+        <p class="text-gray-500">No batches created yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

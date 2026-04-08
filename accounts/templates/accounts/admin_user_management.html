@@ -1,0 +1,121 @@
+{% extends "base_dashboard.html" %}
+
+{% block page_title %}User Management{% endblock %}
+
+{% block dashboard_content %}
+<div class="max-w-5xl mx-auto">
+
+    <!-- Pending Approvals -->
+    {% if pending_users %}
+    <div class="mb-8">
+        <h3 class="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
+            Pending Approvals ({{ pending_users|length }})
+        </h3>
+        <div class="bg-white rounded-xl border border-yellow-200 divide-y divide-gray-100">
+            {% for u in pending_users %}
+            <div class="flex items-center justify-between px-5 py-3">
+                <div>
+                    <p class="font-medium text-gray-800">{{ u.get_full_name|default:u.username }}</p>
+                    <p class="text-xs text-gray-400">{{ u.email }} · <span class="capitalize">{{ u.role }}</span></p>
+                </div>
+                <div class="flex gap-2">
+                    <a href="{% url 'accounts:approve_user' u.id %}" class="bg-green-600 text-white text-xs px-3 py-1.5 rounded-lg hover:bg-green-700">Approve</a>
+                    <a href="{% url 'accounts:delete_user' u.id %}" class="bg-red-100 text-red-600 text-xs px-3 py-1.5 rounded-lg hover:bg-red-200">Delete</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Teachers & Students Tabs -->
+    <div x-data="{ activeTab: 'teachers' }">
+        <div class="flex gap-1 mb-4 bg-gray-100 p-1 rounded-lg w-fit">
+            <button @click="activeTab = 'teachers'" :class="activeTab === 'teachers' ? 'bg-white shadow text-indigo-700' : 'text-gray-500'" class="px-4 py-2 text-sm font-medium rounded-md transition-all">
+                Teachers ({{ teachers|length }})
+            </button>
+            <button @click="activeTab = 'students'" :class="activeTab === 'students' ? 'bg-white shadow text-indigo-700' : 'text-gray-500'" class="px-4 py-2 text-sm font-medium rounded-md transition-all">
+                Students ({{ students|length }})
+            </button>
+        </div>
+
+        <!-- Teachers List -->
+        <div x-show="activeTab === 'teachers'" x-cloak>
+            <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                <table class="w-full">
+                    <thead class="bg-gray-50 border-b border-gray-200">
+                        <tr>
+                            <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase">Name</th>
+                            <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase">Email</th>
+                            <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase">Status</th>
+                            <th class="text-right px-5 py-3 text-xs font-medium text-gray-500 uppercase">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for t in teachers %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-5 py-3 text-sm text-gray-800">{{ t.get_full_name|default:t.username }}</td>
+                            <td class="px-5 py-3 text-sm text-gray-500">{{ t.email }}</td>
+                            <td class="px-5 py-3">
+                                {% if t.is_blocked %}
+                                <span class="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-600">Blocked</span>
+                                {% else %}
+                                <span class="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-600">Active</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-5 py-3 text-right space-x-2">
+                                <a href="{% url 'accounts:toggle_block_user' t.id %}" class="text-xs text-yellow-600 hover:text-yellow-800">{% if t.is_blocked %}Unblock{% else %}Block{% endif %}</a>
+                                <a href="{% url 'accounts:delete_user' t.id %}" class="text-xs text-red-600 hover:text-red-800">Delete</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="px-5 py-8 text-center text-gray-400 text-sm">No teachers yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Students List -->
+        <div x-show="activeTab === 'students'" x-cloak>
+            <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                <table class="w-full">
+                    <thead class="bg-gray-50 border-b border-gray-200">
+                        <tr>
+                            <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase">Name</th>
+                            <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase">Email</th>
+                            <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase">Status</th>
+                            <th class="text-right px-5 py-3 text-xs font-medium text-gray-500 uppercase">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for s in students %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-5 py-3 text-sm text-gray-800">{{ s.get_full_name|default:s.username }}</td>
+                            <td class="px-5 py-3 text-sm text-gray-500">{{ s.email }}</td>
+                            <td class="px-5 py-3">
+                                {% if s.is_blocked %}
+                                <span class="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-600">Blocked</span>
+                                {% else %}
+                                <span class="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-600">Active</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-5 py-3 text-right space-x-2">
+                                <a href="{% url 'accounts:toggle_block_user' s.id %}" class="text-xs text-yellow-600 hover:text-yellow-800">{% if s.is_blocked %}Unblock{% else %}Block{% endif %}</a>
+                                <a href="{% url 'accounts:delete_user' s.id %}" class="text-xs text-red-600 hover:text-red-800">Delete</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="px-5 py-8 text-center text-gray-400 text-sm">No students yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alpine.js for tab switching -->
+<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+{% endblock %}

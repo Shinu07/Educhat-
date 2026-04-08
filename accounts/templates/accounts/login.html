@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Login — EduChatApp{% endblock %}
+
+{% block content %}
+<div class="flex w-full min-h-screen bg-white">
+
+  <!-- LEFT SIDE -->
+  <div class="w-full lg:w-[45%] flex flex-col justify-center items-center px-8 lg:px-24 relative bg-white">
+
+    <!-- Logo -->
+    <div class="absolute top-10 left-10 flex items-center gap-3">
+      <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center shadow-md">
+        <span class="material-symbols-outlined text-white text-xl">school</span>
+      </div>
+      <span class="font-bold text-lg text-indigo-900">EduChatApp</span>
+    </div>
+
+    <div class="w-full max-w-md">
+
+      <!-- Header -->
+      <h1 class="text-3xl font-bold text-indigo-900 mb-2">Sign In</h1>
+      <p class="text-gray-500 mb-8">Continue your academic journey</p>
+
+      <!-- FORM -->
+      <form method="post" class="space-y-5">
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div>
+
+          <label class="block text-xs font-bold text-gray-600 uppercase mb-2">
+            {{ field.label }}
+          </label>
+
+          <div class="relative">
+
+            <!-- ICON -->
+            <div class="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-400">
+              {% if field.name == "username" %}
+                <span class="material-symbols-outlined">person</span>
+              {% elif field.name == "password" %}
+                <span class="material-symbols-outlined">lock</span>
+              {% endif %}
+            </div>
+
+            <!-- FIELD (IMPORTANT: USE DJANGO FIELD) -->
+            {{ field }}
+
+          </div>
+
+          {% if field.errors %}
+            <p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>
+          {% endif %}
+
+        </div>
+        {% endfor %}
+
+        {% if form.non_field_errors %}
+          <p class="text-red-500 text-sm">{{ form.non_field_errors.0 }}</p>
+        {% endif %}
+
+        <!-- BUTTON -->
+        <button type="submit"
+          class="w-full py-4 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition flex items-center justify-center gap-2">
+          Sign In
+          <span class="material-symbols-outlined">arrow_forward</span>
+        </button>
+
+      </form>
+
+      <!-- Divider -->
+      <div class="relative my-8">
+        <div class="absolute inset-0 flex items-center">
+          <div class="w-full border-t border-gray-200"></div>
+        </div>
+        <div class="relative flex justify-center text-[10px] uppercase text-gray-400 font-semibold">
+          <span class="bg-white px-4">Alternative</span>
+        </div>
+      </div>
+
+      <!-- Register -->
+      <p class="text-center text-sm text-gray-500">
+        New here?
+        <a href="{% url 'accounts:register' %}" class="text-indigo-600 font-semibold hover:underline">
+          Create an account
+        </a>
+      </p>
+
+    </div>
+  </div>
+
+  <!-- RIGHT SIDE -->
+  <div class="hidden lg:block lg:w-[55%] relative">
+
+    <!-- IMAGE -->
+    <div class="absolute inset-0 bg-cover bg-center"
+      style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuARappM7OqyoQSz6ofgVjK_85N1BRfCWerNZBdXI2MR0wVfKcTJWC0vvAeigugzWxCvUvgBGJ4KLywrPMlm3idhQw1BRcL0Ms9HSZdluceSsZojBVTPAqsYco5cdts1ZjgUfvlzof7qyh6VRGlmrSBOjRkmrsQCDgMYrQskgTucREFErdgFtwSqkw8MMHX11hDH9rNh-5q4i8l34ggQ6WStlUE6Hw7sJOZ34p-3EQj8co-KfURzd6JbDbRtfMHGkuASpPZ24FMYJmU6');">
+    </div>
+
+    <!-- OVERLAY -->
+    <div class="absolute inset-0 bg-gradient-to-r from-indigo-900/20 to-indigo-900/20"></div>
+    <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-indigo-900/60 via-indigo-900/20 to-transparent pointer-events-none"></div>
+    <div class="absolute inset-0 editorial-overlay"></div>
+<div class="absolute bottom-24 left-24 right-24 text-white">
+<div class="mb-6 inline-block py-1 px-3 bg-white/10 backdrop-blur-md rounded-full border border-white/20">
+<span class="text-xs font-bold uppercase tracking-[0.2em]">Academic Excellence</span>
+</div>
+<h2 class="font-headline text-5xl font-extrabold mb-6 leading-[1.1] tracking-tight">The Future of <br/><span class="text-primary-container">Collaboration.</span></h2>
+<p class="font-body text-xl text-white/80 leading-relaxed max-w-xl">
+                Designed for focused scholars and intentional mentors. Join over 20,000+ academics curating their learning journey with precision.
+            </p>
+<div class="mt-12 flex items-center gap-4">
+<div class="flex -space-x-3">
+</div>
+<span class="text-sm font-semibold text-white/60 italic">Trusted by leading universities worldwide</span>
+</div>
+</div>
+</div>
+{% endblock %}

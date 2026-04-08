@@ -1,0 +1,84 @@
+{% extends "base_dashboard.html" %}
+{% block page_title %}Manage Marks{% endblock %}
+{% block dashboard_content %}
+<h1 class="text-2xl font-bold text-gray-800 mb-6">Manage Marks</h1>
+
+<form method="get" class="bg-white rounded-xl shadow p-4 mb-6 flex flex-wrap gap-3 items-end">
+    <div>
+        <label class="block text-sm text-gray-600 mb-1">Subject</label>
+        <select name="subject" class="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <option value="">-- Select Subject --</option>
+            {% for s in subjects %}<option value="{{ s.id }}" {% if selected_subject and selected_subject.id == s.id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+        </select>
+    </div>
+    <div>
+        <label class="block text-sm text-gray-600 mb-1">Batch</label>
+        <select name="batch" class="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <option value="">-- Select Batch --</option>
+            {% for b in batches %}<option value="{{ b.id }}" {% if selected_batch and selected_batch.id == b.id %}selected{% endif %}>{{ b.name }} ({{ b.code }})</option>{% endfor %}
+        </select>
+    </div>
+    <div>
+        <label class="block text-sm text-gray-600 mb-1">Test Name (to edit existing)</label>
+        <input type="text" name="test_name" value="{{ selected_test_name }}" placeholder="Leave blank for new"
+            class="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+    </div>
+    <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-indigo-700">Load</button>
+</form>
+
+{% if selected_subject %}
+<div class="bg-white rounded-xl shadow p-5">
+    <h2 class="font-semibold text-gray-700 mb-4">
+        Subject: <span class="text-indigo-600">{{ selected_subject.name }}</span>
+        &mdash; Batch: <span class="text-indigo-600">{{ selected_batch.name }}</span>
+        {% if selected_test_name %} &mdash; Test: <span class="text-indigo-600">{{ selected_test_name }}</span>{% endif %}
+    </h2>
+    <form method="post" action="?subject={{ selected_subject.id }}&batch={{ selected_batch.id }}{% if selected_test_name %}&test_name={{ selected_test_name }}{% endif %}">
+        {% csrf_token %}
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+            <div>
+                <label class="block text-sm text-gray-600 mb-1">Test Name</label>
+                <input type="text" name="test_name" value="{{ selected_test_name }}" required
+                    class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-600 mb-1">Total Marks</label>
+                <input type="number" name="total_marks" value="{{ total_marks_for_test }}" min="1" step="0.5" required
+                    class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-600 mb-1">Weightage</label>
+                <input type="number" name="weightage" value="{{ weightage_for_test|default:'1.0' }}" min="0" step="0.1"
+                    class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            </div>
+        </div>
+        <table class="w-full text-sm mb-4">
+            <thead class="bg-gray-50 text-gray-500">
+                <tr>
+                    <th class="text-left px-4 py-2">Student</th>
+                    <th class="text-left px-4 py-2">Marks Obtained</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in students_with_marks %}
+                <tr class="border-t">
+                    <td class="px-4 py-2">{{ item.profile.user.get_full_name|default:item.profile.user.username }}</td>
+                    <td class="px-4 py-2">
+                        <input type="number" name="marks_{{ item.profile.id }}"
+                            value="{% if item.mark %}{{ item.mark.marks_obtained }}{% endif %}"
+                            min="0" step="0.5" placeholder="—"
+                            class="border rounded px-2 py-1 w-28 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="2" class="px-4 py-4 text-center text-gray-400">No students enrolled in this subject.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if students_with_marks %}
+        <button type="submit" class="bg-green-600 text-white px-5 py-2 rounded-lg hover:bg-green-700 text-sm font-medium">Save Marks</button>
+        {% endif %}
+    </form>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends "base_dashboard.html" %}
+{% block page_title %}Enroll Users{% endblock %}
+{% block dashboard_content %}
+<h1 class="text-2xl font-bold text-gray-800 mb-6">Enroll Users to Subjects</h1>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <!-- Assign to Teacher -->
+    <div class="bg-white rounded-xl shadow p-5">
+        <h2 class="font-semibold text-gray-700 mb-4">Assign Subject to Teacher</h2>
+        <form method="post" class="space-y-3">
+            {% csrf_token %}
+            <div>
+                <label class="block text-sm text-gray-600 mb-1">Teacher</label>
+                <select name="user_id" required class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                    <option value="">-- Select Teacher --</option>
+                    {% for t in teachers %}<option value="{{ t.id }}">{{ t.get_full_name|default:t.username }}</option>{% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm text-gray-600 mb-1">Subject</label>
+                <select name="subject_id" required class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                    <option value="">-- Select Subject --</option>
+                    {% for s in subjects %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 text-sm font-medium">Assign</button>
+        </form>
+    </div>
+
+    <!-- Assign to Student -->
+    <div class="bg-white rounded-xl shadow p-5">
+        <h2 class="font-semibold text-gray-700 mb-4">Assign Subject to Student</h2>
+        <form method="post" class="space-y-3">
+            {% csrf_token %}
+            <div>
+                <label class="block text-sm text-gray-600 mb-1">Student</label>
+                <select name="user_id" required class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                    <option value="">-- Select Student --</option>
+                    {% for s in students %}<option value="{{ s.id }}">{{ s.get_full_name|default:s.username }}</option>{% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm text-gray-600 mb-1">Subject</label>
+                <select name="subject_id" required class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                    <option value="">-- Select Subject --</option>
+                    {% for s in subjects %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 text-sm font-medium">Assign</button>
+        </form>
+    </div>
+</div>
+
+<!-- Current enrollments overview -->
+<div class="bg-white rounded-xl shadow overflow-hidden">
+    <div class="px-5 py-3 border-b bg-gray-50">
+        <h2 class="font-semibold text-gray-700">Teacher Enrollments</h2>
+    </div>
+    <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-gray-500">
+            <tr>
+                <th class="text-left px-5 py-2">Teacher</th>
+                <th class="text-left px-5 py-2">Subjects</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in teachers %}
+            {% if t.teacher_profile.subjects.exists %}
+            <tr class="border-t">
+                <td class="px-5 py-2">{{ t.get_full_name|default:t.username }}</td>
+                <td class="px-5 py-2">
+                    {% for s in t.teacher_profile.subjects.all %}
+                    <span class="inline-flex items-center gap-1 bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full mr-1 mb-1">
+                        {{ s.name }}
+                        <a href="{% url 'subjects:remove_subject_from_user' t.id s.id %}" class="text-red-400 hover:text-red-600 ml-0.5" title="Remove">&times;</a>
+                    </span>
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endif %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="bg-white rounded-xl shadow overflow-hidden mt-4">
+    <div class="px-5 py-3 border-b bg-gray-50">
+        <h2 class="font-semibold text-gray-700">Student Enrollments</h2>
+    </div>
+    <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-gray-500">
+            <tr>
+                <th class="text-left px-5 py-2">Student</th>
+                <th class="text-left px-5 py-2">Subjects</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in students %}
+            {% if s.student_profile.subjects.exists %}
+            <tr class="border-t">
+                <td class="px-5 py-2">{{ s.get_full_name|default:s.username }}</td>
+                <td class="px-5 py-2">
+                    {% for sub in s.student_profile.subjects.all %}
+                    <span class="inline-flex items-center gap-1 bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full mr-1 mb-1">
+                        {{ sub.name }}
+                        <a href="{% url 'subjects:remove_subject_from_user' s.id sub.id %}" class="text-red-400 hover:text-red-600 ml-0.5" title="Remove">&times;</a>
+                    </span>
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endif %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

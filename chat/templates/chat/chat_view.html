@@ -1,0 +1,55 @@
+{% extends "base_dashboard.html" %}
+
+{% block page_title %}All Conversations (Admin){% endblock %}
+
+{% block dashboard_content %}
+<div class="max-w-4xl mx-auto">
+    <div class="mb-6">
+        <h2 class="text-xl font-bold text-gray-800">All Conversations</h2>
+        <p class="text-gray-500 text-sm">Monitor all chat conversations in the system.</p>
+    </div>
+
+    {% if conversations %}
+    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <table class="w-full">
+            <thead class="bg-gray-50 border-b border-gray-200">
+                <tr>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase">Teacher</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase">Student</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase">Subject</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase">Created</th>
+                    <th class="text-right px-5 py-3 text-xs font-medium text-gray-500 uppercase">Action</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for convo in conversations %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-5 py-3 text-sm text-gray-800">{{ convo.teacher.get_full_name|default:convo.teacher.username }}</td>
+                    <td class="px-5 py-3 text-sm text-gray-800">{{ convo.student.get_full_name|default:convo.student.username }}</td>
+                    <td class="px-5 py-3">
+                        <span class="inline-block text-xs px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-600">{{ convo.Subject.name }}</span>
+                    </td>
+                    <td class="px-5 py-3">
+                        {% if convo.is_blocked_by_teacher %}
+                        <span class="inline-block text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-600">Blocked</span>
+                        {% else %}
+                        <span class="inline-block text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-600">Active</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-5 py-3 text-sm text-gray-400">{{ convo.created_at|date:"M d, Y" }}</td>
+                    <td class="px-5 py-3 text-right">
+                        <a href="{% url 'chat:room' convo.id %}" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">View</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-12 bg-white rounded-xl border border-gray-200">
+        <p class="text-gray-500">No conversations in the system yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

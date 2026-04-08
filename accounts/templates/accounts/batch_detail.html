@@ -1,0 +1,128 @@
+{% extends "base_dashboard.html" %}
+
+{% block page_title %}{{ batch.name }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Batch Header -->
+    <div class="mb-6">
+        <a href="{% url 'accounts:batch_list' %}" class="text-sm text-indigo-600 hover:text-indigo-800 flex items-center gap-1 mb-3">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            Back to Batches
+        </a>
+        <div class="flex items-center gap-3">
+            <h2 class="text-xl font-bold text-gray-800">{{ batch.name }}</h2>
+            <span class="text-xs font-mono px-2 py-1 rounded bg-gray-100 text-gray-600">{{ batch.code }}</span>
+            {% if batch.is_active %}
+            <span class="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-600">Active</span>
+            {% else %}
+            <span class="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-600">Inactive</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Teachers (Common to all batches) -->
+    <div class="mb-8">
+        <h3 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-green-400"></span>
+            Teachers (Common to all batches)
+        </h3>
+        {% if all_teachers %}
+        <div class="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100">
+            {% for t in all_teachers %}
+            <div class="flex items-center px-5 py-3 gap-3">
+                <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs">
+                    {{ t.first_name|first|default:"T" }}
+                </div>
+                <div>
+                    <p class="font-medium text-gray-800 text-sm">{{ t.get_full_name|default:t.username }}</p>
+                    <p class="text-xs text-gray-400">{{ t.email }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-6 bg-white rounded-xl border border-gray-200">
+            <p class="text-gray-400 text-sm">No approved teachers yet.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Students in Batch -->
+    <div class="mb-8">
+        <h3 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+            Students in this Batch ({{ batch_students|length }})
+        </h3>
+        {% if batch_students %}
+        <div class="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100">
+            {% for s in batch_students %}
+            <div class="flex items-center justify-between px-5 py-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xs">
+                        {{ s.first_name|first|default:"S" }}
+                    </div>
+                    <div>
+                        <p class="font-medium text-gray-800 text-sm">{{ s.get_full_name|default:s.username }}</p>
+                        <p class="text-xs text-gray-400">{{ s.email }}</p>
+                    </div>
+                </div>
+                <a href="{% url 'accounts:batch_remove_user' batch.id s.id %}" class="text-xs text-red-500 hover:text-red-700">Remove</a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-6 bg-white rounded-xl border border-gray-200">
+            <p class="text-gray-400 text-sm">No students in this batch yet.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Add Students (Checkbox) -->
+    <div>
+        <h3 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
+            Add Students to Batch
+        </h3>
+        {% if unassigned_students %}
+        <form method="post" action="{% url 'accounts:batch_assign_user' batch.id %}">
+            {% csrf_token %}
+            <div class="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100 mb-4">
+                <!-- Select All -->
+                <div class="flex items-center px-5 py-3 bg-gray-50">
+                    <label class="flex items-center gap-3 cursor-pointer">
+                        <input type="checkbox" id="select-all" class="w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500">
+                        <span class="text-sm font-medium text-gray-600">Select All ({{ unassigned_students|length }})</span>
+                    </label>
+                </div>
+                {% for s in unassigned_students %}
+                <label class="flex items-center px-5 py-3 gap-3 cursor-pointer hover:bg-gray-50">
+                    <input type="checkbox" name="user_ids" value="{{ s.id }}" class="student-checkbox w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500">
+                    <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xs">
+                        {{ s.first_name|first|default:"S" }}
+                    </div>
+                    <div>
+                        <p class="font-medium text-gray-800 text-sm">{{ s.get_full_name|default:s.username }}</p>
+                        <p class="text-xs text-gray-400">{{ s.email }}</p>
+                    </div>
+                </label>
+                {% endfor %}
+            </div>
+            <button type="submit" class="bg-indigo-600 text-white px-6 py-2.5 rounded-lg hover:bg-indigo-700 font-medium transition-colors">
+                Add Selected to Batch
+            </button>
+        </form>
+
+        <script>
+            document.getElementById('select-all').addEventListener('change', function() {
+                document.querySelectorAll('.student-checkbox').forEach(cb => cb.checked = this.checked);
+            });
+        </script>
+        {% else %}
+        <div class="text-center py-6 bg-white rounded-xl border border-gray-200">
+            <p class="text-gray-400 text-sm">All students are already assigned to a batch.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

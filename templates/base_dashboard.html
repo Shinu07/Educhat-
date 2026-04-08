@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex min-h-[calc(100vh-4rem)] -mx-4 sm:-mx-6 lg:-mx-8 -my-6">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-gray-200 flex-shrink-0 hidden md:block">
+        <div class="p-4 border-b border-gray-100">
+            <h2 class="text-lg font-bold text-indigo-700">
+                {% if user.is_admin_role %}Admin Panel
+                {% elif user.is_teacher %}Teacher Panel
+                {% elif user.is_student %}Student Panel
+                {% endif %}
+            </h2>
+        </div>
+        <nav class="p-4 space-y-1">
+            {% if user.is_admin_role %}
+                {% include "components/sidebar_admin.html" %}
+            {% elif user.is_teacher %}
+                {% include "components/sidebar_teacher.html" %}
+            {% elif user.is_student %}
+                {% include "components/sidebar_student.html" %}
+            {% endif %}
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col">
+        <!-- Topbar -->
+        {% include "components/topbar.html" %}
+
+        <!-- Page Content -->
+        <main class="flex-1 p-6 bg-gray-50">
+            {% block dashboard_content %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% endblock %}

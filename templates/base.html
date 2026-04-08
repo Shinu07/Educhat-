@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>{% block title %}EduChatApp{% endblock %}</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&display=swap" rel="stylesheet" />
+
+  <!-- Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+
+  <!-- Tailwind Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#4F46E5",
+            secondary: "#1E1B4B",
+            surface: "#ffffff",
+            "surface-container": "#f8f9fa",
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: "Manrope", sans-serif;
+    }
+    [x-cloak] {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen">
+
+  <!-- NAVBAR (only for logged-in users) -->
+  {% if user.is_authenticated %}
+  <nav class="bg-indigo-700 text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+
+        <!-- LEFT MENU -->
+        <div class="flex items-center gap-6">
+          <span class="font-bold text-xl tracking-wide">EduChatApp</span>
+
+          {% if user.is_admin_role %}
+            <a href="{% url 'accounts:admin_dashboard' %}" class="hover:text-indigo-200 text-sm">Dashboard</a>
+            <a href="{% url 'accounts:admin_user_management' %}" class="hover:text-indigo-200 text-sm">Users</a>
+            <a href="{% url 'subjects:subject_list' %}" class="hover:text-indigo-200 text-sm">Subjects</a>
+            <a href="{% url 'subjects:assign_subject' %}" class="hover:text-indigo-200 text-sm">Enroll</a>
+            <a href="{% url 'accounts:batch_list' %}" class="hover:text-indigo-200 text-sm">Batches</a>
+
+          {% elif user.is_teacher %}
+            <a href="{% url 'accounts:teacher_dashboard' %}" class="hover:text-indigo-200 text-sm">Dashboard</a>
+            <a href="{% url 'chat:home' %}" class="hover:text-indigo-200 text-sm relative">
+              Messages
+              {% if unread_messages_count %}
+              <span class="absolute -top-2 -right-3 bg-green-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">
+                {{ unread_messages_count }}
+              </span>
+              {% endif %}
+            </a>
+            <a href="{% url 'academics:teacher_manage_materials' %}" class="hover:text-indigo-200 text-sm">Materials</a>
+            <a href="{% url 'academics:teacher_manage_marks' %}" class="hover:text-indigo-200 text-sm">Marks</a>
+            <a href="{% url 'academics:broadcast_message' %}" class="hover:text-indigo-200 text-sm">Broadcast</a>
+
+          {% elif user.is_student %}
+            <a href="{% url 'accounts:student_dashboard' %}" class="hover:text-indigo-200 text-sm">Dashboard</a>
+            <a href="{% url 'chat:home' %}" class="hover:text-indigo-200 text-sm relative">
+              Messages
+              {% if unread_messages_count %}
+              <span class="absolute -top-2 -right-3 bg-green-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">
+                {{ unread_messages_count }}
+              </span>
+              {% endif %}
+            </a>
+            <a href="{% url 'academics:student_materials_view' %}" class="hover:text-indigo-200 text-sm">Materials</a>
+            <a href="{% url 'academics:student_marks_summary' %}" class="hover:text-indigo-200 text-sm">Marks</a>
+            <a href="{% url 'academics:student_broadcast_list' %}" class="hover:text-indigo-200 text-sm relative">
+              Broadcasts
+              {% if unread_broadcasts_count %}
+              <span class="absolute -top-2 -right-3 bg-orange-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">
+                {{ unread_broadcasts_count }}
+              </span>
+              {% endif %}
+            </a>
+          {% endif %}
+        </div>
+
+        <!-- RIGHT MENU -->
+        <div class="flex items-center gap-4">
+          <a href="{% url 'accounts:profile_settings' %}" class="hover:text-indigo-200 text-sm">
+            {{ user.get_full_name|default:user.username }}
+          </a>
+          <a href="{% url 'accounts:logout' %}" class="bg-indigo-500 hover:bg-indigo-400 px-3 py-1 rounded text-sm">
+            Logout
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </nav>
+  {% endif %}
+
+  <!-- MAIN CONTENT -->
+  {% if request.path == '/login/' or request.path == '/register/' %}
+    <main>
+  {% else %}
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  {% endif %}
+
+    <!-- MESSAGES -->
+    {% if messages %}
+    <div class="mb-4 space-y-2">
+      {% for message in messages %}
+      <div class="px-4 py-3 rounded-lg
+        {% if message.tags == 'success' %}bg-green-100 text-green-800 border border-green-300
+        {% elif message.tags == 'error' %}bg-red-100 text-red-800 border border-red-300
+        {% elif message.tags == 'warning' %}bg-yellow-100 text-yellow-800 border border-yellow-300
+        {% else %}bg-blue-100 text-blue-800 border border-blue-300{% endif %}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+  </main>
+
+</body>
+</html>
